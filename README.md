@@ -1,50 +1,49 @@
 # AWS Agentic AI Bootcamp Projects
 
-경북대학교 정부지원 **AWS Agentic AI 부트캠프** 과정에서 수행한 프로젝트 모음입니다.
-AWS 서버리스(Lambda·API Gateway·DynamoDB·S3)와 생성형 AI(Amazon Bedrock, Strands SDK)를
-활용한 에이전트 시스템을 직접 설계·구현했습니다.
+A collection of projects completed during the government-sponsored **AWS Agentic AI Bootcamp** at Kyungpook National University.
+I designed and implemented agent systems using AWS serverless services (Lambda, API Gateway, DynamoDB, S3) and generative AI (Amazon Bedrock, Strands SDK).
 
-> ⚠️ 배포 스크립트의 AWS 계정 ID·API 엔드포인트 등 식별 정보는 `<ACCOUNT_ID>`, `<API_ID>` 로 마스킹했습니다.
+> ⚠️ Identifying details such as AWS account IDs and API endpoints in the deployment scripts are masked as `<ACCOUNT_ID>` and `<API_ID>`.
 
-## 프로젝트
+## Projects
 
-### 🍽️ chinese-menu — 메뉴판 AI 챗봇 (풀스택)
-음식점 메뉴판을 위한 AI 추천·주문 챗봇. 가장 완성도 높은 과제.
-- **프론트엔드**: React (`src/`) — 메뉴 추천 폼, 장바구니, 챗봇 UI
-- **백엔드**: AWS Lambda + Strands SDK 에이전트 (`lambda/`) — Bedrock Claude 기반 응답, DynamoDB 대화 이력
-- **인프라**: API Gateway HTTP API, S3 정적 호스팅 (`deploy*.sh`)
+### 🍽️ chinese-menu — Menu-Board AI Chatbot (Full Stack)
+An AI recommendation and ordering chatbot for a restaurant menu board. The most complete assignment of the bootcamp.
+- **Frontend**: React (`src/`) — menu recommendation form, shopping cart, and chatbot UI
+- **Backend**: AWS Lambda + Strands SDK agent (`lambda/`) — Bedrock Claude responses, conversation history in DynamoDB
+- **Infrastructure**: API Gateway HTTP API, S3 static hosting (`deploy*.sh`)
 
-### 🏭 9팀 — 제조 A2A 멀티에이전트 시스템
-"아침 생산회의 × 자동 견적/RFQ" 시나리오의 Agent-to-Agent 협업 시스템.
-- `agent-source/` — coordinator + 자재·생산·구매·품질·공급사(A/B) 에이전트
-- 발표자료 포함
+### 🏭 Team 9 — Manufacturing A2A Multi-Agent System
+An Agent-to-Agent collaboration system for a "morning production meeting × automated quoting/RFQ" scenario.
+- [`9팀/agent-source/`](9팀/agent-source/) — coordinator + materials, production, purchasing, quality, and supplier (A/B) agents
+- Includes presentation slides
 
-### 📓 1일차 — Strands Agentic AI 실습
-부트캠프 1일차 실습 노트북 (Strands 에이전트, Bedrock 파이프라인/스웜).
-`Task.ipynb`, `jeongwon.ipynb` (출력은 정리됨).
+### 📓 Day 1 — Strands Agentic AI Hands-on
+Day-1 bootcamp practice notebooks in [`1일차/`](1일차/) (Strands agents, Bedrock pipelines/swarms).
+`Task.ipynb`, `jeongwon.ipynb` (outputs cleaned up).
 
-### 🧪 happybanjum-lab — 에이전트 메모리 랩
-에이전트 세션 메모리(AgentCore Memory) 실습 코드.
+### 🧪 happybanjum-lab — Agent Memory Lab
+Hands-on code for agent session memory (AgentCore Memory).
 
-### 📦 mission-submit — 미션 제출본
-메뉴 챗봇 인프라 배포 스크립트 및 메뉴 데이터.
+### 📦 mission-submit — Mission Submission
+Menu-chatbot infrastructure deployment scripts and menu data.
 
-### 📝 실습과제 — 개별 실습 과제
-Lambda 핸들러 구현 과제 및 발표자료.
+### 📝 Practice Assignments
+Individual practice assignments in [`실습과제/`](실습과제/) — Lambda handler implementation task and presentation slides.
 
-## 수료증 (Certificates)
+## Certificates
 
-부트캠프 기간(**2026.06.29 – 2026.07.08**) 중 이수한 과정의 수료증입니다. 원본 PDF는 [`certificates/`](certificates/) 폴더에 있으며, 아래 링크를 누르면 GitHub에서 바로 열립니다.
+Certificates for the courses completed during the bootcamp (**2026.06.29 – 2026.07.08**). The original PDFs are in [`certificates/`](certificates/), and each link below opens the file directly on GitHub.
 
-| 과정 | 수료일 | 발급기관 | 수료증 |
+| Course | Completion Date | Issuer | Certificate |
 | --- | --- | --- | --- |
-| **Agentic AI Foundations** | 2026.06.29 (1일) | AWS Training and Certification | [PDF](certificates/AWS_Agentic_AI_Foundations_2026-06-29.pdf) |
-| **Developing on AWS** | 2026.07.02 (3일) | AWS Training and Certification | [PDF](certificates/AWS_Developing_on_AWS_2026-07-02.pdf) |
-| **Developing Generative AI Applications on AWS** | 2026.07.06 (1회차, 07.03–07.06) · 2026.07.08 (2회차, 07.07–07.08) | AWS Training and Certification | [1회차 PDF](certificates/AWS_Developing_Generative_AI_Applications_2026-07-06.pdf) · [2회차 PDF](certificates/AWS_Developing_Generative_AI_Applications_2026-07-08.pdf) |
-| **AWS Agent AI 몰입형 인재양성 교육프로그램** | 2026.07.08 (교육기간 06.29–07.08) | 스퀘어네트 주식회사 (Squarenet, powered by AWS) | [PDF](certificates/AWS_Agent_AI_몰입형_인재양성_교육프로그램_수료증_박정원.pdf) |
+| **Agentic AI Foundations** | 2026.06.29 (1 day) | AWS Training and Certification | [PDF](certificates/AWS_Agentic_AI_Foundations_2026-06-29.pdf) |
+| **Developing on AWS** | 2026.07.02 (3 days) | AWS Training and Certification | [PDF](certificates/AWS_Developing_on_AWS_2026-07-02.pdf) |
+| **Developing Generative AI Applications on AWS** | 2026.07.06 (Session 1, 07.03–07.06) · 2026.07.08 (Session 2, 07.07–07.08) | AWS Training and Certification | [Session 1 PDF](certificates/AWS_Developing_Generative_AI_Applications_2026-07-06.pdf) · [Session 2 PDF](certificates/AWS_Developing_Generative_AI_Applications_2026-07-08.pdf) |
+| **AWS Agent AI Intensive Talent Development Program** | 2026.07.08 (program: 06.29–07.08) | Squarenet Co., Ltd. (powered by AWS) | [PDF](certificates/AWS_Agent_AI_몰입형_인재양성_교육프로그램_수료증_박정원.pdf) |
 
-## 기술 스택
+## Tech Stack
 `AWS Lambda` · `API Gateway` · `DynamoDB` · `S3` · `Amazon Bedrock (Claude)` · `Strands SDK` · `React` · `Python`
 
 ---
-박정원 (경북대학교 전자공학부 인공지능전공)
+Jeongwon Park (Kyungpook National University, Electronics Engineering — AI Track)

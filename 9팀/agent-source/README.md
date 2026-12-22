@@ -1,52 +1,52 @@
 # Morning Meeting RFQ - Agent Source Code
 
-## Agent 목록
+## Agents
 
 ### 1. common.py
-공통 유틸리티 함수
-- `create_a2a_task()`: A2A 메시지 생성
-- `invoke_lambda_agent()`: Lambda Agent 호출
-- `cors_response()`: CORS 헤더 포함 응답
+Shared utility functions
+- `create_a2a_task()`: create an A2A message
+- `invoke_lambda_agent()`: invoke a Lambda agent
+- `cors_response()`: response with CORS headers
 
 ### 2. coordinator.py
-회의 주재 Agent
-- 생산/품질/자재 Agent 호출
-- Bedrock으로 충돌 감지 및 브리핑 생성
-- RFQ 발동 조건 판단
+Meeting-chair agent
+- Calls the production / quality / materials agents
+- Detects conflicts and generates the briefing with Bedrock
+- Decides whether to trigger an RFQ
 
 ### 3. production_agent.py
-생산 Agent
-- 생산 계획 조회
-- 진행 중인 계획 보고
+Production agent
+- Queries production plans
+- Reports plans in progress
 
 ### 4. quality_agent.py
-품질 Agent
-- 품질 데이터 조회
-- 불량률 4% 이상 품목 필터링
+Quality agent
+- Queries quality data
+- Filters items with a defect rate of 4% or higher
 
 ### 5. material_agent.py
-자재 Agent
-- 재고 조회
-- BOM 기반 소요량 계산
-- 재고 부족 품목 감지
+Materials agent
+- Checks inventory
+- Calculates requirements from the BOM
+- Detects items with insufficient stock
 
 ### 6. purchase_agent.py
-구매 Agent
-- RFQ 생성
-- Supplier A/B Agent 호출
-- 견적 비교 및 추천
+Purchasing agent
+- Creates RFQs
+- Calls the Supplier A/B agents
+- Compares quotes and recommends a supplier
 
 ### 7. supplier_a_agent.py
-협력사 A Agent (저가/긴 납기)
-- 가격표 조회
-- 견적 응답 (7일 납기)
+Supplier A agent (low price / long lead time)
+- Queries the price list
+- Returns a quote (7-day delivery)
 
 ### 8. supplier_b_agent.py
-협력사 B Agent (고가/짧은 납기)
-- 가격표 조회
-- 견적 응답 (3일 납기)
+Supplier B agent (high price / short lead time)
+- Queries the price list
+- Returns a quote (3-day delivery)
 
-## 배포 위치
+## Deployment
 AWS Lambda Functions (us-east-1):
 - morning-coordinator
 - morning-production-agent
@@ -56,7 +56,7 @@ AWS Lambda Functions (us-east-1):
 - morning-supplier-a-agent
 - morning-supplier-b-agent
 
-## A2A 통신 구조
+## A2A Communication Structure
 ```
 Coordinator
     ├─> Production Agent
@@ -67,7 +67,7 @@ Coordinator
             └─> Supplier B Agent
 ```
 
-## 환경 변수
+## Environment Variables
 - ORDERS_TABLE
 - INVENTORY_TABLE
 - BOM_TABLE

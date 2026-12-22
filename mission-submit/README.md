@@ -1,89 +1,89 @@
-# 음식점 메뉴판 AI Agent 챗봇
+# Restaurant Menu-Board AI Agent Chatbot
 
-S3에 배포한 레스토랑 메뉴판(React)에 **Strands 기반 AI Agent 챗봇**을 연결한 프로젝트입니다.
-챗봇은 메뉴/가격/추천/알레르기 문의에 답하고, 세션별 대화를 DynamoDB에 기록해
-**"내가 아까 무엇을 질문했지?"** 같은 과거 대화 조회에도 답합니다.
-
----
-
-## 🌏 배포 URL
-
-- **웹사이트 (S3)**: http://chinese-menu-<ACCOUNT_ID>.s3-website-us-east-1.amazonaws.com
-- **API 엔드포인트 (API Gateway)**: `https://kfizxw20k9.execute-api.us-east-1.amazonaws.com/ask`
-
-> ※ 실습 환경 초기화 시 URL/리소스 ID는 재배포 후 바뀔 수 있습니다.
+A project that connects a **Strands-based AI agent chatbot** to a restaurant menu board (React) deployed on S3.
+The chatbot answers questions about the menu, prices, recommendations, and allergies, and stores each session's conversation in DynamoDB so it can also answer follow-ups like
+**"What did I ask earlier?"**.
 
 ---
 
-## 🧩 사용한 AWS 서비스 (4종)
+## 🌏 Deployment URL
 
-| 서비스 | 역할 |
+- **Website (S3)**: http://chinese-menu-<ACCOUNT_ID>.s3-website-us-east-1.amazonaws.com
+- **API endpoint (API Gateway)**: `https://kfizxw20k9.execute-api.us-east-1.amazonaws.com/ask`
+
+> Note: URL and resource IDs may change after a re-deploy if the lab environment is reset.
+
+---
+
+## 🧩 AWS Services Used (4)
+
+| Service | Role |
 |---|---|
-| **S3** | React 메뉴판을 정적 웹사이트로 호스팅 |
-| **Lambda** | Strands Agent 실행 (Python 3.12). Bedrock Claude 호출 + 도구(툴) 처리 |
-| **API Gateway** | HTTP API. 웹 → `POST /ask` → Lambda 프록시 연결 (CORS 포함) |
-| **DynamoDB** | `ChatHistory` 테이블에 세션별 대화 기록 저장/조회 |
+| **S3** | Hosts the React menu board as a static website |
+| **Lambda** | Runs the Strands agent (Python 3.12). Calls Bedrock Claude and handles tools |
+| **API Gateway** | HTTP API. Web → `POST /ask` → Lambda proxy (with CORS) |
+| **DynamoDB** | Stores and retrieves per-session conversation history in the `ChatHistory` table |
 
-추가로 **Amazon Bedrock (Claude)** 를 LLM 백엔드로 사용합니다.
+**Amazon Bedrock (Claude)** is also used as the LLM backend.
 
-### 동작 흐름
+### How It Works
 ```
-브라우저(챗봇) ──POST /ask──▶ API Gateway ──▶ Lambda (Strands Agent)
-                                                  │
-                        ┌── get_chat_history ─────┤── Bedrock Claude (추론)
-                        │   recommend_menu        │
-                        │   get_menu              │
-                        ▼                         ▼
-                    DynamoDB(ChatHistory) ◀── 질문/답변 저장
+Browser (chatbot) ──POST /ask──▶ API Gateway ──▶ Lambda (Strands Agent)
+                                                    │
+                          ┌── get_chat_history ─────┤── Bedrock Claude (reasoning)
+                          │   recommend_menu        │
+                          │   get_menu              │
+                          ▼                         ▼
+                      DynamoDB (ChatHistory) ◀── store question/answer
 ```
 
-### Agent 도구(@tool) 3종
-- `get_chat_history(session_id)` — DynamoDB에서 과거 대화 조회 → "아까 뭐 물어봤지?" 응답
-- `recommend_menu(people, allergies, budget)` — **알레르기 필터링을 코드에서 결정론적으로 처리** 후 예산·인원에 맞는 조합 추천
-- `get_menu()` — 전체 메뉴 목록 반환
+### Agent Tools (@tool) — 3 total
+- `get_chat_history(session_id)` — look up past conversation in DynamoDB → answers "What did I ask earlier?"
+- `recommend_menu(people, allergies, budget)` — **handles allergy filtering deterministically in code**, then recommends a combination that fits the budget and party size
+- `get_menu()` — returns the full menu list
 
 ---
 
-## 📁 제출 파일
+## 📁 Submitted Files
 
-| 파일 | 설명 |
+| File | Description |
 |---|---|
-| `lambda_handler.py` | Lambda 진입점 + Strands Agent + 도구 3종 + DynamoDB 저장 |
-| `menu.json` | 메뉴 데이터 (Lambda와 같이 패키징됨) |
-| `deploy_lambda.sh` | Lambda 함수 빌드·배포 (Strands 의존성 manylinux 빌드 포함) |
-| `deploy_infra.sh` | DynamoDB + API Gateway 생성 + 프런트 재배포 (멱등성 보장) |
+| `lambda_handler.py` | Lambda entry point + Strands agent + 3 tools + DynamoDB storage |
+| `menu.json` | Menu data (packaged with the Lambda) |
+| `deploy_lambda.sh` | Build and deploy the Lambda function (includes a manylinux build of the Strands dependency) |
+| `deploy_infra.sh` | Create DynamoDB + API Gateway and redeploy the frontend (idempotent) |
 
 ---
 
-## ▶️ 실행 방법
+## ▶️ How to Run
 
-전제: AWS CLI 로그인(`aws sts get-caller-identity` 동작), IAM 역할 `Demo-lambda-role` 존재, Bedrock Claude 모델 액세스 허용.
+Prerequisites: AWS CLI logged in (`aws sts get-caller-identity` works), IAM role `Demo-lambda-role` exists, and access to the Bedrock Claude model is allowed.
 
 ```bash
-# 1) Lambda 배포 (Strands + Bedrock)
+# 1) Deploy Lambda (Strands + Bedrock)
 chmod +x deploy_lambda.sh
 ./deploy_lambda.sh
 
-# 2) 인프라 배포 (DynamoDB + API Gateway + 프런트 재배포)
+# 2) Deploy infrastructure (DynamoDB + API Gateway + frontend redeploy)
 chmod +x deploy_infra.sh
 ./deploy_infra.sh
 ```
 
-- `deploy_infra.sh` 는 스모크 테스트(`POST /ask`)를 먼저 돌려 `{"answer":...}` 응답을 확인한 뒤에만 프런트 교체·S3 배포로 진행합니다.
-- 두 스크립트 모두 **재실행해도 안전(idempotent)** 하도록 작성되어 있습니다.
+- `deploy_infra.sh` first runs a smoke test (`POST /ask`) and verifies the `{"answer": ...}` response before replacing the frontend and deploying to S3.
+- Both scripts are written to be **safe to re-run (idempotent)**.
 
-### 동작 확인
+### Verifying It Works
 ```bash
 API="https://kfizxw20k9.execute-api.us-east-1.amazonaws.com/ask"
-# 1턴
+# Turn 1
 curl -s -X POST "$API" -H 'content-type: application/json' \
-  -d '{"question":"가장 비싼 메뉴가 뭐야?","sessionId":"demo-1"}'
-# 2턴 — 과거 대화 조회
+  -d '{"question":"What is the most expensive menu item?","sessionId":"demo-1"}'
+# Turn 2 — look up history
 curl -s -X POST "$API" -H 'content-type: application/json' \
-  -d '{"question":"내가 아까 무엇을 질문했지?","sessionId":"demo-1"}'
+  -d '{"question":"What did I ask earlier?","sessionId":"demo-1"}'
 ```
 
 ---
 
-## 🗺️ 리전
-모든 리소스는 **us-east-1** 에 배포됩니다.
+## 🗺️ Region
+All resources are deployed in **us-east-1**.

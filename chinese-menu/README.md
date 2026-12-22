@@ -1,113 +1,113 @@
-# 🏮 황금루 중국집 메뉴판 + AI Agent 챗봇
+# 🏮 Hwanggeumru Chinese Restaurant Menu + AI Agent Chatbot
 
-S3 정적 호스팅 + Lambda(Strands) + API Gateway + DynamoDB + Amazon Bedrock
+S3 static hosting + Lambda (Strands) + API Gateway + DynamoDB + Amazon Bedrock
 
-## 아키텍처
+## Architecture
 
 ```
-브라우저(S3) → API Gateway → Lambda(Strands Agent) → Bedrock Nova Lite
-                                      ↕
-                                  DynamoDB (세션별 대화 기록)
+Browser (S3) → API Gateway → Lambda (Strands Agent) → Bedrock Nova Lite
+                                    ↕
+                          DynamoDB (per-session conversation history)
 ```
 
 ---
 
-## 배포 전 필수: Bedrock 모델 액세스 활성화
+## Required before deployment: enable Bedrock model access
 
-1. AWS 콘솔 → **Amazon Bedrock** 검색
-2. 왼쪽 메뉴 → **Model access** (모델 액세스)
-3. **Manage model access** 클릭
-4. **Amazon Nova Lite** 체크 → **Save changes**
-5. Status가 **Access granted** 가 될 때까지 대기 (보통 1~2분)
+1. AWS Console → search **Amazon Bedrock**
+2. Left menu → **Model access**
+3. Click **Manage model access**
+4. Check **Amazon Nova Lite** → **Save changes**
+5. Wait until Status becomes **Access granted** (usually 1–2 minutes)
 
-> ⚠️ 이 단계를 건너뛰면 챗봇이 `AccessDeniedException` 오류를 반환합니다.
+> ⚠️ If you skip this step, the chatbot returns an `AccessDeniedException` error.
 
 ---
 
-## 배포 순서
+## Deployment Steps
 
-### 1. 사전 준비
+### 1. Prerequisites
 ```bash
-# AWS CLI 연동 확인
+# Verify the AWS CLI is configured
 aws sts get-caller-identity
 
-# Node.js 패키지 설치 (최초 1회)
+# Install Node.js packages (first time only)
 cd ~/Desktop/chinese-menu
 npm install
 ```
 
-### 2. 전체 배포 (한 번에)
+### 2. Full deployment (all at once)
 ```bash
 cd ~/Desktop/chinese-menu
 chmod +x deploy.sh
 ./deploy.sh
 ```
 
-배포가 완료되면 터미널에 아래와 같이 출력됩니다:
+When deployment finishes, the terminal prints:
 ```
-🌏 웹사이트:       http://chinese-menu-XXXXXXXXXXXX.s3-website-us-east-1.amazonaws.com
-🤖 API 엔드포인트: https://XXXXXXXXXX.execute-api.us-east-1.amazonaws.com/prod/chat
+🌏 Website:      http://chinese-menu-XXXXXXXXXXXX.s3-website-us-east-1.amazonaws.com
+🤖 API endpoint: https://XXXXXXXXXX.execute-api.us-east-1.amazonaws.com/prod/chat
 ```
 
-### 3. S3 URL 확인
+### 3. Check the S3 URL
 ```bash
-# deployment-info.txt 파일에 저장됨
+# Saved in deployment-info.txt
 cat ~/Desktop/chinese-menu/deployment-info.txt
 
-# 또는 AWS CLI로 직접 확인
+# Or check directly with the AWS CLI
 ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
 echo "http://chinese-menu-${ACCOUNT_ID}.s3-website-us-east-1.amazonaws.com"
 ```
 
 ---
 
-## 로컬 테스트
+## Local Testing
 
-### React 앱 로컬 실행
+### Run the React app locally
 ```bash
 cd ~/Desktop/chinese-menu
 npm start
-# http://localhost:3000 에서 확인
+# Check at http://localhost:3000
 ```
 
-### Lambda 함수 직접 테스트
+### Test the Lambda function directly
 ```bash
-# 기본 메시지 테스트
+# Basic message test
 aws lambda invoke \
   --function-name chinese-menu-agent \
-  --payload '{"body":"{\"message\":\"짜장면 가격이 얼마야?\",\"session_id\":\"test-123\"}","requestContext":{"http":{"method":"POST"}}}' \
+  --payload '{"body":"{\"message\":\"How much is jajangmyeon?\",\"session_id\":\"test-123\"}","requestContext":{"http":{"method":"POST"}}}' \
   --cli-binary-format raw-in-base64-out \
   response.json --region us-east-1
 
 cat response.json
 ```
 
-### API Gateway 직접 테스트
+### Call API Gateway directly
 ```bash
-# deployment-info.txt에서 API_ENDPOINT 확인 후
+# After checking API_ENDPOINT in deployment-info.txt
 API_ENDPOINT="https://XXXXXXXXXX.execute-api.us-east-1.amazonaws.com/prod/chat"
 
 curl -X POST "${API_ENDPOINT}" \
   -H "Content-Type: application/json" \
-  -d '{"session_id":"test-001","message":"짜장면 가격이 얼마야?"}'
+  -d '{"session_id":"test-001","message":"How much is jajangmyeon?"}'
 ```
 
-### 대화 이력 테스트 ("아까 뭐 물어봤지?" 기능)
+### Conversation history test ("What did I ask earlier?")
 ```bash
 SESSION_ID="test-$(date +%s)"
 
-# 첫 번째 질문
+# First question
 curl -X POST "${API_ENDPOINT}" \
   -H "Content-Type: application/json" \
-  -d "{\"session_id\":\"${SESSION_ID}\",\"message\":\"탕수육 가격이 얼마야?\"}"
+  -d "{\"session_id\":\"${SESSION_ID}\",\"message\":\"How much is tangsuyuk?\"}"
 
-# 두 번째 질문 (이력 확인)
+# Second question (history check)
 curl -X POST "${API_ENDPOINT}" \
   -H "Content-Type: application/json" \
-  -d "{\"session_id\":\"${SESSION_ID}\",\"message\":\"내가 아까 무엇을 질문했지?\"}"
+  -d "{\"session_id\":\"${SESSION_ID}\",\"message\":\"What did I ask earlier?\"}"
 ```
 
-### DynamoDB 대화 이력 직접 조회
+### Query DynamoDB conversation history directly
 ```bash
 aws dynamodb query \
   --table-name chinese-menu-chat-history \
@@ -118,58 +118,58 @@ aws dynamodb query \
 
 ---
 
-## 프로젝트 구조
+## Project Structure
 
 ```
 chinese-menu/
 ├── src/
-│   ├── App.js          # 메인 메뉴판 컴포넌트
-│   └── ChatBot.js      # 플로팅 챗봇 위젯 (신규)
+│   ├── App.js          # Main menu-board component
+│   └── ChatBot.js      # Floating chatbot widget (new)
 ├── lambda/
-│   ├── handler.py      # Lambda 핸들러 (요청/응답 처리)
+│   ├── handler.py      # Lambda handler (request/response handling)
 │   ├── agent.py        # Strands Agent (Bedrock Nova Lite)
-│   ├── db_utils.py     # DynamoDB 유틸리티
+│   ├── db_utils.py     # DynamoDB utilities
 │   └── requirements.txt
-├── deploy.sh           # 전체 배포 스크립트
+├── deploy.sh           # Full deployment script
 ├── README.md
 └── package.json
 ```
 
 ---
 
-## 문제 해결
+## Troubleshooting
 
-| 증상 | 원인 | 해결 |
+| Symptom | Cause | Fix |
 |------|------|------|
-| `AccessDeniedException` | Bedrock 모델 액세스 미활성화 | 위 "Bedrock 모델 액세스 활성화" 단계 수행 |
-| CORS 오류 | API Gateway CORS 설정 문제 | deploy.sh 재실행 또는 API Gateway 콘솔에서 CORS 확인 |
-| `Task timed out` | Lambda timeout 초과 | Lambda 콘솔에서 timeout을 60초로 확인 |
-| 챗봇 응답 없음 | API_ENDPOINT 미설정 | `.env.production` 파일에 `REACT_APP_API_ENDPOINT` 설정 후 재빌드 |
-| Layer 빌드 실패 | pip 버전 문제 | `pip install --upgrade pip` 후 재시도 |
+| `AccessDeniedException` | Bedrock model access not enabled | Follow the "enable Bedrock model access" steps above |
+| CORS error | API Gateway CORS configuration | Re-run deploy.sh or check CORS in the API Gateway console |
+| `Task timed out` | Lambda timeout exceeded | Check that the Lambda timeout is set to 60 seconds in the console |
+| No chatbot response | API_ENDPOINT not set | Set `REACT_APP_API_ENDPOINT` in `.env.production` and rebuild |
+| Layer build failed | pip version issue | Run `pip install --upgrade pip` and retry |
 
 ---
 
-## 리소스 삭제 (미션 종료 후)
+## Deleting resources (after the mission)
 
 ```bash
 ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
 REGION="us-east-1"
 
-# S3 버킷 비우기 및 삭제
+# Empty and delete the S3 bucket
 aws s3 rm s3://chinese-menu-${ACCOUNT_ID} --recursive
 aws s3 rb s3://chinese-menu-${ACCOUNT_ID}
 
-# Lambda 함수 삭제
+# Delete the Lambda function
 aws lambda delete-function --function-name chinese-menu-agent --region ${REGION}
 
-# DynamoDB 테이블 삭제
+# Delete the DynamoDB table
 aws dynamodb delete-table --table-name chinese-menu-chat-history --region ${REGION}
 
-# API Gateway 삭제 (API_ID 확인 후)
+# Delete API Gateway (after confirming API_ID)
 API_ID=$(aws apigatewayv2 get-apis --region ${REGION} --query "Items[?Name=='chinese-menu-api'].ApiId" --output text)
 aws apigatewayv2 delete-api --api-id ${API_ID} --region ${REGION}
 
-# IAM 역할 삭제
+# Delete the IAM role
 aws iam delete-role-policy --role-name chinese-menu-lambda-role --policy-name chinese-menu-policy
 aws iam delete-role --role-name chinese-menu-lambda-role
 ```
